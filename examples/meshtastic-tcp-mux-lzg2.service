@@ -1,0 +1,20 @@
+[Unit]
+Description=Meshtastic TCP Mux for LZG2
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+WorkingDirectory=/opt/meshtastic-tcp-mux
+EnvironmentFile=/etc/default/meshtastic-tcp-mux-lzg2
+ExecStart=/opt/meshtastic-tcp-mux/venv/bin/python /opt/meshtastic-tcp-mux/meshtastic_tcp_mux.py
+Restart=always
+RestartSec=5
+WatchdogSec=60
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target
+

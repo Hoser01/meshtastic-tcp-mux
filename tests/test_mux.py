@@ -1,6 +1,8 @@
 import importlib.util
+import os
 import selectors
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -15,6 +17,38 @@ assert SPEC and SPEC.loader
 mux = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = mux
 SPEC.loader.exec_module(mux)
+
+
+class EnvironmentConfigurationTests(unittest.TestCase):
+    def test_endpoint_and_instance_settings_can_be_overridden(self):
+        env = os.environ.copy()
+        env.update(
+            {
+                "MESHTASTIC_MUX_REAL_NODE_HOST": "10.10.10.130",
+                "MESHTASTIC_MUX_REAL_NODE_PORT": "4403",
+                "MESHTASTIC_MUX_LISTEN_HOST": "127.0.0.1",
+                "MESHTASTIC_MUX_LISTEN_PORT": "4407",
+                "MESHTASTIC_MUX_SERVICE_NAME": "meshtastic-tcp-mux-lzg2",
+                "MESHTASTIC_MUX_FILTER_CLIENT_ADMIN": "false",
+                "MESHTASTIC_MUX_FILTER_CLIENT_CONFIG": "true",
+                "MESHTASTIC_MUX_FILTER_CLIENT_MODULE_CONFIG": "true",
+            }
+        )
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "meshtastic_tcp_mux.py"), "--check"],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertIn("SERVICE_NAME=meshtastic-tcp-mux-lzg2", result.stdout)
+        self.assertIn("REAL_NODE_HOST=10.10.10.130", result.stdout)
+        self.assertIn("REAL_NODE_PORT=4403", result.stdout)
+        self.assertIn("LISTEN_HOST=127.0.0.1", result.stdout)
+        self.assertIn("LISTEN_PORT=4407", result.stdout)
+        self.assertIn("FILTER_CLIENT_ADMIN=False", result.stdout)
+        self.assertIn("FILTER_CLIENT_CONFIG=True", result.stdout)
+        self.assertIn("FILTER_CLIENT_MODULE_CONFIG=True", result.stdout)
 
 
 class FrameParserTests(unittest.TestCase):

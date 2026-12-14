@@ -18,6 +18,29 @@ Mux listen port:      0.0.0.0:4405
 This is useful when several tools need access to the same node without each tool
 opening its own direct connection to the device.
 
+Endpoint and instance settings may be supplied by a systemd environment file.
+This supports multiple independent mux instances on one host without copying or
+editing the Python source:
+
+```ini
+MESHTASTIC_MUX_REAL_NODE_HOST=10.10.10.130
+MESHTASTIC_MUX_REAL_NODE_PORT=4403
+MESHTASTIC_MUX_LISTEN_HOST=0.0.0.0
+MESHTASTIC_MUX_LISTEN_PORT=4407
+MESHTASTIC_MUX_SERVICE_NAME=meshtastic-tcp-mux-lzg2
+MESHTASTIC_MUX_FILTER_CLIENT_ADMIN=false
+MESHTASTIC_MUX_FILTER_CLIENT_CONFIG=true
+MESHTASTIC_MUX_FILTER_CLIENT_MODULE_CONFIG=true
+```
+
+Each instance must use a unique listen port and, when enabled, a unique audit
+port. All clients for a physical radio should use its mux listener so the radio
+maintains only one upstream TCP session.
+
+The filter combination above permits read-only configuration discovery while
+continuing to reject configuration and module configuration writes. Keep the
+all-admin filter enabled when downstream clients do not need discovery.
+
 ```text
 Physical Meshtastic node :4403
           |

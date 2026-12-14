@@ -30,15 +30,22 @@ from typing import Deque, Dict, Iterable, List, Optional, Tuple
 from audit_stream import AuditServer, audit_record, decode_frame
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
 # =============================================================================
 # Configuration
 # =============================================================================
 
-REAL_NODE_HOST = "192.168.86.130"
-REAL_NODE_PORT = 4403
+REAL_NODE_HOST = os.environ.get("MESHTASTIC_MUX_REAL_NODE_HOST", "192.168.86.130")
+REAL_NODE_PORT = int(os.environ.get("MESHTASTIC_MUX_REAL_NODE_PORT", "4403"))
 
-LISTEN_HOST = "0.0.0.0"
-LISTEN_PORT = 4405
+LISTEN_HOST = os.environ.get("MESHTASTIC_MUX_LISTEN_HOST", "0.0.0.0")
+LISTEN_PORT = int(os.environ.get("MESHTASTIC_MUX_LISTEN_PORT", "4405"))
 
 MAX_CLIENTS = 12
 CLIENT_IDLE_TIMEOUT_SECONDS = 0        # 0 disables idle timeout
@@ -62,9 +69,9 @@ CACHE_MAX_AGE_SECONDS = 900            # 15 minutes
 CACHE_REPLAY_MAX_BYTES = 131072
 CLIENT_SEND_QUEUE_MAX_BYTES = 262144
 
-FILTER_CLIENT_ADMIN = True             # requires meshtastic protobuf package
-FILTER_CLIENT_CONFIG = False           # if True, blocks client config writes too
-FILTER_CLIENT_MODULE_CONFIG = False    # if True, blocks module config writes too
+FILTER_CLIENT_ADMIN = _env_bool("MESHTASTIC_MUX_FILTER_CLIENT_ADMIN", True)
+FILTER_CLIENT_CONFIG = _env_bool("MESHTASTIC_MUX_FILTER_CLIENT_CONFIG", False)
+FILTER_CLIENT_MODULE_CONFIG = _env_bool("MESHTASTIC_MUX_FILTER_CLIENT_MODULE_CONFIG", False)
 ALLOW_RAW_WHEN_PROTOBUF_MISSING = False # fail closed while any packet filter is enabled
 BLOCK_CLIENT_DISCONNECT = True          # downstream sessions must not close the shared upstream
 
@@ -80,7 +87,7 @@ ALT_START2_VALUES = (0x93,)            # tolerated on input only; output uses ST
 HEADER_LEN = 4
 MAX_FRAME_SIZE = 512
 
-SERVICE_NAME = "meshtastic-tcp-mux"
+SERVICE_NAME = os.environ.get("MESHTASTIC_MUX_SERVICE_NAME", "meshtastic-tcp-mux")
 VERSION = "0.4.1"
 
 HEALTH_CHECK_INTERVAL_SECONDS = 15
