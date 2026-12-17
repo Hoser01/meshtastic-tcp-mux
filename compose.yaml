@@ -1,6 +1,6 @@
 services:
   meshtastic-tcp-mux:
-    build: .
+    image: ghcr.io/evandepol/meshtastic-tcp-mux:latest
     restart: unless-stopped
     environment:
       # Set this to the IP address of your meshtastic device that is reachable within your network
