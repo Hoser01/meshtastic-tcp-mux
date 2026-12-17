@@ -1,0 +1,15 @@
+services:
+  meshtastic-tcp-mux:
+    build: .
+    restart: unless-stopped
+    environment:
+      # Set this to the IP address of your meshtastic device that is reachable within your network
+      #MESHTASTIC_MUX_REAL_NODE_HOST: "192.168.86.130"
+      MESHTASTIC_MUX_REAL_NODE_HOST: "x.x.x.x"
+      MESHTASTIC_MUX_REAL_NODE_PORT: "4403"
+      MESHTASTIC_MUX_LISTEN_HOST: "0.0.0.0"
+      # Change this to the port you want to provide the service on to downstream clients
+      MESHTASTIC_MUX_LISTEN_PORT: "4403"
+    ports:
+      - "4403:4403/tcp"
+
